@@ -28,18 +28,28 @@ def _validate(text):
     return text
 
 
-def main():
+def write_entry(line, out_dir):
+    """Write the validated line to entry.txt and verify the round trip."""
     import os
 
-    line = _validate(LINE)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(line + "\n")
     with open(path, "r", encoding="utf-8") as f:
-        if f.read() != line + "\n":
-            raise RuntimeError("entry.txt did not round-trip")
+        written = f.read()
+    if written != line + "\n":
+        raise RuntimeError("entry.txt did not round-trip")
+    _validate(written.rstrip("\n"))
+    return path
+
+
+def main():
+    import os
+
+    line = _validate(LINE)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    write_entry(line, out_dir)
     print(line)
 
 
